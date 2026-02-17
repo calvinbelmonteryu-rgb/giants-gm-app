@@ -1,0 +1,20 @@
+# Environment & secrets
+.env
+credentials.json
+token.json
+
+# Temporary files
+.tmp/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Claude Code
+.claude/
+
+# Node (if added later)
+node_modules/
+
+# Reference screenshots
+Giants cap space/

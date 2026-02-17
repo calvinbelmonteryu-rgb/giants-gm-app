@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NY Giants GM</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="team-brand">
+                <div class="logo">NYG</div>
+                <div class="team-info">
+                    <h1>NY Giants GM</h1>
+                    <span class="subtitle">2026 Offseason</span>
+                </div>
+            </div>
+            <div class="cap-summary">
+                <div class="cap-item">
+                    <span class="cap-label">Salary Cap</span>
+                    <span class="cap-value" id="salary-cap">$303.6M</span>
+                </div>
+                <div class="cap-item">
+                    <span class="cap-label">Cap Used</span>
+                    <span class="cap-value" id="cap-used">$0</span>
+                </div>
+                <div class="cap-item highlight">
+                    <span class="cap-label">Cap Space</span>
+                    <span class="cap-value" id="cap-space">$0</span>
+                </div>
+                <div class="cap-item">
+                    <span class="cap-label">Dead Cap</span>
+                    <span class="cap-value" id="dead-money" style="color: var(--red);">$0</span>
+                </div>
+                <div class="cap-item">
+                    <span class="cap-label">Roster</span>
+                    <span class="cap-value" id="roster-count">0 players</span>
+                </div>
+                <div class="cap-item" style="display:flex;gap:6px;">
+                    <button class="export-btn" onclick="window.app.exportRoster()">Export</button>
+                    <button class="reset-btn" onclick="if(confirm('Reset all progress?')) window.app.resetGame()">Reset</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <button class="nav-btn active" data-tab="roster">📋 Roster</button>
+            <button class="nav-btn" data-tab="free-agents">🏈 Free Agents</button>
+            <button class="nav-btn" data-tab="draft">🎓 Draft</button>
+            <button class="nav-btn" data-tab="transactions">📝 Transactions</button>
+            <button class="nav-btn" data-tab="analysis">📊 Analysis</button>
+        </nav>
+
+        <!-- Filter / Search Bar -->
+        <div class="controls-bar">
+            <input type="text" id="search-input" placeholder="Search players..." class="search-input">
+            <select id="position-filter" class="filter-select">
+                <option value="ALL">All Positions</option>
+                <option value="QB">QB</option>
+                <option value="RB">RB</option>
+                <option value="WR">WR</option>
+                <option value="TE">TE</option>
+                <option value="OL">OL</option>
+                <option value="DL">DL</option>
+                <option value="EDGE">EDGE</option>
+                <option value="LB">LB</option>
+                <option value="CB">CB</option>
+                <option value="S">S</option>
+                <option value="K">K</option>
+                <option value="P">P</option>
+                <option value="LS">LS</option>
+            </select>
+            <select id="sort-select" class="filter-select">
+                <option value="salary-desc">Salary: High → Low</option>
+                <option value="salary-asc">Salary: Low → High</option>
+                <option value="ovr-desc">OVR: High → Low</option>
+                <option value="ovr-asc">OVR: Low → High</option>
+                <option value="name-asc">Name: A → Z</option>
+                <option value="position">Position</option>
+                <option value="age-asc">Age: Young → Old</option>
+            </select>
+        </div>
+
+        <!-- Tab Content -->
+        <main class="tab-content">
+            <!-- Roster Tab -->
+            <div id="roster-tab" class="tab-panel active">
+                <div class="view-toggle" id="roster-view-toggle">
+                    <button class="view-btn active" data-view="list">List View</button>
+                    <button class="view-btn" data-view="depth">Depth Chart</button>
+                </div>
+                <div class="player-list" id="roster-list"></div>
+                <div class="depth-chart-container hidden" id="depth-chart"></div>
+            </div>
+
+            <!-- Free Agents Tab -->
+            <div id="free-agents-tab" class="tab-panel">
+                <div class="player-list" id="fa-list"></div>
+            </div>
+
+            <!-- Draft Tab -->
+            <div id="draft-tab" class="tab-panel">
+                <div class="draft-header" id="draft-header">
+                    <h2>2026 NFL Draft</h2>
+                    <p>Giants Draft Picks (No 3rd or 7th rounder — traded for Dart & Phillips)</p>
+                    <div class="draft-picks-summary" id="draft-picks-summary"></div>
+                </div>
+                <div id="draft-controls"></div>
+                <div class="draft-board" id="draft-board"></div>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div id="transactions-tab" class="tab-panel">
+                <div class="transactions-list" id="transactions-list">
+                    <div class="empty-state">No transactions yet. Cut, sign, or draft players to see activity here.</div>
+                </div>
+            </div>
+
+            <!-- Analysis Tab -->
+            <div id="analysis-tab" class="tab-panel">
+                <div id="analysis-content"></div>
+            </div>
+        </main>
+
+        <!-- Player Detail Modal -->
+        <div id="player-modal" class="modal hidden">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <button class="modal-close">&times;</button>
+                <div id="modal-body"></div>
+            </div>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div id="confirm-modal" class="modal hidden">
+            <div class="modal-overlay"></div>
+            <div class="modal-content confirm-content">
+                <h3 id="confirm-title"></h3>
+                <p id="confirm-message"></p>
+                <div id="confirm-details"></div>
+                <div class="confirm-actions">
+                    <button class="btn btn-cancel" id="confirm-cancel">Cancel</button>
+                    <button class="btn btn-confirm" id="confirm-ok">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sign Player Modal -->
+        <div id="sign-modal" class="modal hidden">
+            <div class="modal-overlay"></div>
+            <div class="modal-content sign-content">
+                <button class="modal-close">&times;</button>
+                <h3 id="sign-title">Sign Player</h3>
+                <div id="sign-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
